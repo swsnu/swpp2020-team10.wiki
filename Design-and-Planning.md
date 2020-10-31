@@ -25,7 +25,6 @@
 - quantity: IntegerField
 - expiry_date: DateField
 - nutrition_facts: (int[])
-- calorie
 #### Food
 - id: AutoField
 - name: CharField
