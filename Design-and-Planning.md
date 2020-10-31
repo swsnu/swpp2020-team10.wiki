@@ -179,71 +179,190 @@
 
 ***
 ## Frontend Design Specifications
+![](https://github.com/swsnu/swpp2020-team10/blob/master/img/componentRelations.svg)
 ### Components
-#### Foods
+#### Food
 - editFoodButton: button
+#### FoodDetail
 - deleteFoodButton: button
-- searchRecipeButton: button
-- foodNameInput: input → Name of FoodInstance
-- foodTypeInput: input → Food of FoodInstance
+- confirmEditButton: button
+- backButton: button
+- foodNameInput: input - ‘name’ of FoodInstance
+- foodTypeInput: input - ‘food’ of FoodInstance
 - expiryDateInput: input
-- calorieInput: input
-- quantityInput: input
-#### ConstraintSettings
-- low/mid/highConstraintButton : button → only one of 3 should be activated, which indicates how strong the constraint should be enforced
-- activateConstraintButton : button → activates strict constraints
-### Containers
-#### Index 
-- todayRecommendationbutton : button - recommends today’s recipe
-- myFridgeButton : button - redirect to my Fridge page
-- searchRecipeInput : input - string input of keyword to search
-- searchRecipebutton : button - redirect to search results page 
-- settingsButton : button - redirect to setting page
-- loginButton : button - redirect to login page
-- logoutButton: button - calls logout method
+- NutritionInput: input
+- NutritionTypeInput: input - one for each nutrition type
 #### Settings
 - list of ConstraintSettings
-- logoutButton : button
-- changeUsername : input
-- changeUsernameButton : button
-#### LoginPage
-- idInput : input
-- passwordInput : input
-- loginConfirmButton : button
-#### MyFridge
 - logoutButton: button
-- addFoodButton: button
-- clearFridgeButton: button
-- list of Foods
+- changeUsername: input
+- changeUsernameButton: button
+- changeEmail: input
+- changeEmailButton: button
+#### ConstraintSettings
+- constraintInput: Input (radio) - indicates how strong the constraint should be enforced
+- activateConstraintButton: button - activates strict constraints
+#### Index
+- todayRecommendationButton: button - recommends today’s recipe
+- myFridgeButton: button - redirect to my Fridge page
+- searchRecipeInput: input - string input of keyword to search
+- searchRecipeButton: button - redirect to recipe search page 
+- settingsButton: button - redirect to setting page
+- signInButton: button - redirect to sign in page
+- signUpButton: button - redirect to sign up page
+- signOutButton: button - calls sign out method
+- onClickMyFridgeButton()
+- onClickSearchRecipeButton()
+- onClickSettingsButton()
+- onClickSignUpButton()
+- onClickSignInButton()
+- onClickSignOutButton()
+#### SignInPage
+- usernameInput: input
+- passwordInput: input
+- signInConfirmButton: button
+- onChangeUsernameInput()
+- onChangePasswordInput()
+- onClickSignInConfirmButton()
+#### SignUpPage
+- usernameInput: input
+- passwordInput: input
+- emailInput: input
+- signUpConfirmButton: button
+- onChangeUsernameInput()
+- onChangePasswordInput()
+- onClickSignUpConfirmButton()
+#### MyFridge
+- signOutButton: button - calls sign out method
+- addFoodButton: button - add FoodInstance with input provided by user
+- clearFridgeButton: button - delete all FoodInstances of user
+- foodInstanceButton: button - redirect to food detail page
+- searchRecipeButton: button
+- foodNameInput: input - ‘name’ of FoodInstance
+- foodTypeInput: input - ‘food‘ of FoodInstance
+- expiryDateInput: input
+- NutritionInput: input
+- NutritionTypeInput: input - one for each nutrition type
+- onClickSearchRecipeButton()
+#### RecipeDetail
+- recipeImage: image
+- ratingInput: select (options: 1 to 5)
+- myfridgeButton: button - redirect to MyFridge page
+- writeButton: button - redirect to Review Editor page
+- reviewTitle: a - link (content: the review title) to the corresponding review detail page
+- onChangeRatingInput()
+- onClickMyFridgeButton()
+- onClickReviewTitle()
+- onClickWriteButton()
+#### ReviewDetail
+- editReviewButton: button
+- deleteReviewButton: button
+- backButton: button
+- likeReviewButton: button
+- dislikeReviewButton: button
+- reportReviewButton: button
+- newCommentInput: input
+- editCommentInput: input - comment content text changed to this input with value on edit button clicked
+- writeCommentButton: button
+- editCommentButton: button
+- editCommentConfirmButton: button
+- editCommentCancelButton: button
+- deleteCommentButton: button
+- likeCommentButton: button
+- dislikeCommentButton: button
+- reportCommentButton: button
+- onClickEditReviewButton()
+- onClickDeleteReviewButton()
+- onClickBackButton()
+- onClickLikeReviewButton()
+- onClickDislikeReviewButton()
+- onClickReportReviewButton()
+- onClickWriteCommentButton()
+- onClickEditCommentButton()
+- onClickEditCommentConfirmButton()
+- onClickEditCommentCancelButton()
+- onClickDeleteCommentButton()
+- onClickLikeCommentButton()
+- onClickDislikeCommentButton()
+- onClickReportCommentButton()
+- onChangeNewCommentInput()
+- onChangeEditCommentInput()
+#### ReviewEditor
+- titleInput: input
+- contentInput: input
+- imageInput: input - type: file
+- writeTabButton: button - show input forms above
+- previewTabButton: button - show preview of current review
+- submitButton: button
+- cancelButton: button
+- onClickWriteTabButton()
+- onClickPreviewTabButton()
+- onClickSubmitButton()
+- onClickCancelButton()
+- onChangeTitleInput()
+- onChangeContentInput()
+- onChangeImageInput()
+#### RecipeSearch
+- searchInput: input
+- recipeTitle: a - link (content: the recipe title) to the corresponding recipe detail page
+- sortOptions: select - sorting criterion
+- showFilterTabButton: button - toggles filter preferences tab
+- onChangeSearchInput() - updates search input string on change
+- onClickShowFilterTabButton()
+#### SearchFilterTab
+- enableFridge: input (checkbox) - toggles ‘check availability from My Fridge’ feature
+- includeTagsInput: input - list of desired tags
+- excludeTagsInput: input - list of unwanted tags
+- savePreferencesButton: button
+- onEnableFridge()
+- onChangeIncludeTagsInput()
+- onChangeExcludeTagsInput()
+- onClickSavePreferencesButton()
+### Action creators
+#### User
+- onLogin() - Call backend login API
+- onLogout() - Call backend logout API
+- checkLogin() - Check if current user is logged in 
+- recommendRecipe() - Recommend a recipe by machine learning, returns Recipe object. 
+- changeSetting() - Save changed settings
+- changeUsername() - Changes username field
+- changeEmail() - Changes email field
+#### Food
+- getUserFoodInstance() - Fetch all FoodInstance objects with corresponding user id
+- getFoodInstance() - Fetch corresponding FoodInstance from backend DB
+- postFoodInstance() - Post a FoodInstance to backend DB
+- editFoodInstance() - Put corresponding FoodInstance to backend DB
+- deleteFoodInstance() - Delete corresponding FoodInstance from backend DB
+- clearFoodInstance() - Delete all FoodInstances with corresponding user id from backend DB
+- getFood() - Fetch searched Food object
+- postFood() - Post Food object to backend DB (Not for users)
+- editFood() - Put corresponding Food object to backend DB (Not for users)
+- deleteFood() - Delete corresponding Food object from backend DB (Not for users)
+#### Recipe
+- fetchRecipes() - fetch all recipes
+- selectRecipeById() - return a recipe with given id
+- addRecipeRatingById() - add the rating to a recipe with given id
+- getSearchResult() - returns sorted subset of recipes given search input
+- filterSearchResult() - returns filtered search result
+#### Review
+- getReviewList() - Fetch all reviews of specified recipe
+- getReview() - Fetch corresponding review
+- postReview() - Post Review object
+- editReview() - Put Review object
+- deleteReview() - Delete Review object
+- likeReview() - Increment like count of specified review (if not liked before)
+- dislikeReview() - Increment dislike count of specified review (if not disliked before)
+- reportReview() - Increment report count of specified review (if not reported before)
+#### Comment
+- getCommentList() - Fetch all comments of specified review
+- getComment() - Fetch corresponding comment
+- postComment() - Post Comment object
+- editComment() - Put Comment object
+- deleteComment() - Delete Comment object
+- likeComment() - Increment like count of specified review (if not liked before)
+- dislikeComment() - Increment dislike count of specified review (if not disliked before)
+- reportComment() - Increment report count of specified review (if not reported before)
 
-### ActionCreators
-- onLogin() : Call backend login API
-- onLogout() : Call backend logout API
-- checkLogin() : Check if current user is logged in 
-- recommendRecipe() : Recommend a recipe by machine learning, returns Recipe object. 
-- getSearchResult() : Fetch all search results 
-- changeSetting() : Save changed settings
-- getUserFoodInstance(): Fetch all FoodInstance objects with correspnding user id
-- getFoodInstance(): Fetch corresponding FoodInstance from backend DB
-- postFoodInstance(): Post a FoodInstance to backend DB
-- editFoodInstance(): Put corresponding FoodInstance to backend DB
-- deleteFoodInstance(): Delete corresponding FoodInstance from backend DB
-- clearFoodInstance(): Delete all FoodInstances with corresponding user id from backend DB
-- getFood(): Fetch searched Food object
-- postFood(): Post Food object to backend DB(Not for users)
-- editFood(): Put corresponding Food object to backend DB(Not for users)
-- deleteFood(): Delete corresponding Food object from backend DB(Not for users)
-- getRecipeInfo(): Fetch specified recipe object
-- getReviewList(): 
-- getReview(): 
-- postReview(): 
-- putReview(): 
-- deleteReview(): 
-- getCommentList(): 
-- getComment(): 
-- postComment(): 
-- putComment(): 
-- deleteComment(): 
 
 ***
 ## Backend Design : RESTful API
