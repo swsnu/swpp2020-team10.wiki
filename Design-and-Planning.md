@@ -61,6 +61,7 @@
 ***
 
 ### Views 
+![FrontEndTable](https://github.com/swsnu/swpp2020-team10/blob/master/img/frontEndTable.svg)
 ![](https://github.com/swsnu/swpp2020-team10/blob/master/img/View.svg)
 #### Index page
 - url: ‘/’
