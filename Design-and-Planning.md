@@ -62,27 +62,119 @@
 
 ### Views 
 ![](https://github.com/swsnu/swpp2020-team10/blob/master/img/View.svg)
-#### 1. Index Page `/`
+#### Index page
+- url: ‘/’
+- Main page
 - Get today’s recipe recommendation
-- Navigate to myFridge page / settings page (which is only able when logged in)
-- Navigate to login page 
-- Log out 
-#### 2. Sign up Page `/signup`
-- Sign up new user 
-- Get ID, Username, Password from user input
-- Check duplicates, create account
-- (Maybe) Captcha, email verification, etc (Security)
-#### 3. Login Page `/login`
-- Get ID, Password from user input
-- Check validity, login 
-- Redirect to signup page on login
-#### 4. Setting Page `/settings/:user_id`
+- navigate to myFridge page / settings page (which is possible only when logged in)
+- navigate to login page
+- sign out
+- Bulletin board 
+#### Sign in page
+- url: ‘/login’
+- Get username and password from user input
+- Check validity upon clicking the sign in button, and redirect to index page
+- Link to sign up page
+#### Sign up page
+- url: ‘/signup’
+- Get username, password, email from user input
+- Check duplicates, create account, and redirect to index page
+- Send validation email
+#### Settings page
+- url: ‘/settings/:user_id’
 - Change settings for recommendation
-- Change username
+- Change username, email
+- List of setting subcomponents
+  - Subcomponent checkbox : change boolean settings
+  - Subcomponent choice : change choice settings
+  - Subcomponent range sliders : change range slider settings
+#### My Fridge page
+- url: ‘/fridge/:user_id’
+- Manage FoodInstance’s
+  - Get FoodInstances with user’s id
+  - Add FoodInstance if Add Food button clicked
+  - Clear all FoodInstances with user’s id if Clear Fridge button clicked
+- Navigate to Recipe Search page if Search Recipe button clicked
+- Navigate to Food detail page if FoodInstance button clicked (Overlay Food detail page)
+- Navigate to Login page if Log Out button clicked
+- Navigate to Settings page if Settings button clicked
+#### Food detail page
+- Show details of selected FoodInstance(name, food, nutrition facts, quantity, expiry date)
+- Manage FoodInstance
+  - Get corresponding FoodInstance
+  - Edit FoodInstance if Edit button for corresponding FoodInstance is clicked
+  - Delete FoodInstance if Delete button for corresponding FoodInstance is clicked
+- Navigate to My Fridge page if back button clicked
+#### Recipe detail page
+- url: ‘/recipe/:recipe_id’
+- Show details of selected recipe (title, image, ingredients, serving, time, howto, rating)
+- Show review headerlines (title, author, likes/dislikes) for the recipe
+- Get rating as user input
+- navigate to Review Detail page of selected review if review title clicked
+- navigate to My Fridge page if MyFridge button clicked
+- navigate to Review Editor page if Write button clicked
+- Review detail page
+- url: ‘/review/:review_id’
+- Show details of selected review (title, image, content, likes/dislikes, reports)
+- Increment likes if Like button clicked (and never clicked before)
+- Increment dislikes if Dislike button clicked (and never clicked before)
+- Increment reports if Report button clicked (and never clicked before)
+- navigate to Review Editor page with current content if Edit button clicked (only visible to the author)
+- delete current review and navigate to Recipe Detail page if Delete button clicked (only visible to the author)
+- navigate to Recipe Detail page if Back button clicked
+- Manage comment
+  - Get comment content as user input
+  - Add comment if Write button clicked
+  - Move cursor to input textarea with selected comment content if Edit button clicked (only visible to the author)
+    - Update comment if Write button clicked
+  - Delete comment if Delete button clicked (only visible to the author)
+  - Increment likes if Like button clicked (and never clicked before)
+  - Increment dislikes if Dislike button clicked (and never clicked before)
+  - Increment reports if Report button clicked (and never clicked before)
+#### Review Editor page
+- url: ‘/review/:recipe_id/editor’
+- Get food image, review title, review content as user input
+- Fill image, title, content input with selected review if editing
+- Show editing screen (with inputs) if Write tab clicked
+- Show preview screen (with inputs) if Preview tab clicked
+- Save current work and navigate to Recipe Detail page if Submit button clicked
+#### Recipe search page
+- url: ‘/search’
+- Search recipes by keywords
+  - Show list of relevant recipes dynamically according to search input
+  - Each list item contains recipe title, image, tags, and rating
+  - Each list item also contains list of unavailable ingredients when ‘check availability from My Fridge’ is set in the filter results tab
+  - Link to recipe detail page (for each list item)
+- ‘Sort by’ options
+  - Relevance (default)
+  - Rating
+  - Cooking time
+  - …
+- Filter preferences tab
+  - Expands upon clicking the filter preferences button
+  - ‘Check availability from My Fridge’ checkbox
+    - Recipes where most ingredients are available from My Fridge appear first in the list
+    - Unavailable ingredients are shown along with each list items
+  - Range sliders followed by number inputs (optional) representing filter criteria
+    - Maximum cooking time
+    - Maximum calorie intake
+    - Minimum and maximum servings
+    - …
+    - Each slider has enable/disable checkbox
+  - Input lists (2) of tags
+    - Tags are separated by spaces
+    - Inclusion list indicates that the results containing the tags should take higher priority
+    - Exclusion list indicates that the results containing the tags should be excluded
+  - ‘Save preferences’ button
+    - Enabled only if the user is signed in
+    - Saves the filtering options to user settings
+- Link to My Fridge page
+- Link to settings page
+  - Redirect to sign in page if the user is unauthorized
 
 
 ### Axios Design
-
+![](https://github.com/swsnu/swpp2020-team10/blob/master/img/controller.png)
 
 
 ***
@@ -155,24 +247,61 @@
 
 ***
 ## Backend Design : RESTful API
-| API                                          	| GET                              	| POST                               	| PUT                    	| DELETE                   	|
-|----------------------------------------------	|----------------------------------	|------------------------------------	|------------------------	|--------------------------	|
-| api/signup                                   	| X                                	| create new user                    	| X                      	| X                        	|
-| api/login                                    	| X                                	| log in                             	| X                      	| X                        	|
-| api/logout                                   	| log out                          	| X                                  	| X                      	| X                        	|
-| api/user/:user_id                            	| get user info                    	| X                                  	| change user info       	| delete user account      	|
-| api/settings/:user_id                        	| get current settings             	| X                                  	| edit setting]          	| X                        	|
-| api/recipe/:recipe_id                        	| get recipe info                  	| X                                  	| X (*)                  	| X (*)                    	|
-| api/recipe/:recipe_id/review                 	| get reviews of specified recipe  	| create review on specified recipe  	| X                      	| X                        	|
-| api/review/:review_id                        	| get review                       	| X                                  	| edit specified review  	| delete specified review  	|
-| api/review/:review_id/like (*)               	| X                                	| X                                  	|                        	|                          	|
-| api/review/:review_id/comment (*)            	| get comments of specified review 	| create comment on specified review 	| X                      	| X                        	|
-| api/comment/:comment_id                      	| get comment                      	| X                                  	| edit specified comment 	| delete specified comment 	|
-| api/fridge/:user_id                          	| get FoodInstance(s)              	| create new FoodInstance            	| editFoodInstance info  	| delete FoodInstance(s)   	|
-| api/food (admin required for all except GET) 	| get food info                    	| create new food                    	| edit food info         	| delete food              	|
-
+| Model   	| API                                            	| GET                              	| POST                               	| PUT                    	| DELETE                   	|
+|---------	|------------------------------------------------	|----------------------------------	|------------------------------------	|------------------------	|--------------------------	|
+| User    	| /api/signup/                                   	| X                                	| create new user                    	| X                      	| X                        	|
+|         	| /api/signin/                                   	| X                                	| sign in                            	| X                      	| X                        	|
+|         	| /api/signout/                                  	| sign out                         	| X                                  	| X                      	| X                        	|
+|         	| /api/user/:user_id/                            	| get user info                    	| X                                  	| change user info       	| delete user account      	|
+|         	| /api/settings/:user_id/                        	| get current settings             	| X                                  	| edit settings          	| X                        	|
+| Recipe  	| /api/recipe/                                   	| fetch all recipes                	| X                                  	| X                      	| X                        	|
+|         	| /api/recipe/:recipe_id/                        	| get recipe by id                 	| X                                  	| change recipe rating   	| X                        	|
+| Review  	| /api/recipe/:recipe_id/review/                 	| get reviews of specified recipe  	| create review on specified recipe  	| X                      	| X                        	|
+|         	| /api/review/:review_id/                        	| get review                       	| X                                  	| edit specified review  	| delete specified review  	|
+|         	| /api/review/:review_id/reaction/               	| X                                	| X                                  	| like / dislike, report 	| X                        	|
+| Comment 	| /api/review/:review_id/comment/                	| get comments of specified review 	| create comment on specified review 	| X                      	| X                        	|
+|         	| /api/comment/:comment_id/                      	| get comment                      	| X                                  	| edit specified comment 	| delete specified comment 	|
+|         	| /api/comment/:comment_id/reaction/             	| X                                	| X                                  	| like / dislike, report 	| X                        	|
+| Food    	| /api/fridge/:user_id/user/                     	| get FoodInstance(s)              	| create new FoodInstance            	| X                      	| X                        	|
+|         	| /api/food/ (admin required for all except GET) 	| get food info                    	| create new food                    	| edit food info         	| delete food              	|
+|         	| /api/fridge/item/:foodinstance_id/             	| get FoodInstance                 	| X                                  	| editFoodInstance info  	| delete FoodInstance(s)   	|
 ***
 ## Implementation Plan
-
+|              Feature              	| Difficulty(1~10) 	| Estimated Time (Days) 	| Implement in 	|
+|:---------------------------------:	|:----------------:	|:---------------------:	|:------------:	|
+| Sign up                           	| 3                	| 1                     	| Sprint 3     	|
+| Sign in / Sign out                	| 3                	| 1                     	| Sprint 3     	|
+| Food List                         	| 2                	| 1                     	| Sprint 3     	|
+| Food Component & Food Detail page 	| 5                	| 3                     	| Sprint 3     	|
+| My Fridge page                    	| 4                	| 2                     	| Sprint 3     	|
+| Index Page                        	| 2                	| 1                     	| Sprint 5     	|
+| Bulletin Board                    	| 4                	| 2                     	| Sprint 4     	|
+| User Setting Page                 	| 6                	| 5                     	| Sprint 4     	|
+| Recipe Search Page                	| 7                	| 4                     	| Sprint 4     	|
+| Recipe Detail Page                	| 3                	| 1                     	| Sprint 3     	|
+| Review Detail Page                	| 3                	| 1                     	| Sprint 3     	|
+| Review Editor Page                	| 2                	| 1                     	| Sprint 3     	|
+| Recipe Recommendation             	| 10               	| 10+                   	| Sprint 4     	|
 ***
 ## Testing Plan
+#### Unit Test
+Every unit will be tested with appropriate unit tests, as follows.
+- React, Redux Frontend
+  - Use Jest to test React/Redux
+- Django Backend
+  - Use Python unit test framework
+
+#### Functional Test
+Every unit will be tested with appropriate unit tests, as follows.
+- React, Redux Frontend
+  - Use Jest / Enzyme. Each feature will be tested based on user story
+  - Backend will be mocked
+- Django Backend
+  - Use django builtin test library
+#### Integration Test
+- User stories [link] will be covered
+- Travis CI will be used
+
+
+#### Misc
+- ESLint, PyLint will be used for coding
