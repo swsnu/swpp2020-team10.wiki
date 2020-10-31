@@ -9,7 +9,7 @@
 
 ## System Architectures 
 ### Database Models
-![ER DIAGRAM](https://github.com/swsnu/swpp2020-team10/blob/master/img/ERDiagram.png)
+![ER DIAGRAM](https://github.com/swsnu/swpp2020-team10/blob/master/img/ERDiagram.svg)
 #### User
 - id: AutoField
 - username: CharField
@@ -174,7 +174,7 @@
 
 
 ### Axios Design
-![](https://github.com/swsnu/swpp2020-team10/blob/master/img/controller.png)
+![](https://github.com/swsnu/swpp2020-team10/blob/master/img/controller.svg)
 
 
 ***
