@@ -3,16 +3,65 @@
 ***
 ## Document Revision History
 - Ver 1.0 October 27, 2020 : Initial version
+- Ver 1.1 October 31, 2020 : Submission for Sprint II
 
 ***
 
 ## System Architectures 
 ### Database Models
-- ER Diagram
+![ER DIAGRAM](https://github.com/swsnu/swpp2020-team10/blob/master/img/ERDiagram.png)
+#### User
+- id: AutoField
+- username: CharField
+- password: CharField
+- email: EmailField
+- strict_constraints: (bool[])
+- loose_constraints: (double[])
+#### FoodInstance
+- id: AutoField
+- user_id: IntegerField / user: ForeignKey
+- food_id: IntegerField / food: ForeignKey
+- name: CharField (optional)
+- quantity: IntegerField
+- expiry_date: DateField
+- nutrition_facts: (int[])
+- calorie
+#### Food
+- id: AutoField
+- name: CharField
+- nutrition: (JSONField)
+- tag: (JSONField)
+- unit: CharField
+#### Recipe
+- id: AutoField
+- title: CharField
+- content: TextField
+- rating: FloatField / DecimalField
+- count_ratings: IntegerField
+- ingredients: (JSONField)
+- cooking_time : IntegerField
+- tag: (JSONField)
+- serving: IntegerField
+#### Review
+- id: AutoField
+- recipe_id: IntegerField / recipe: ForeignKey
+- user_id: IntegerField / user: ForeignKey
+- title: CharField
+- content: TextField
+- likes: IntegerField
+- reports: IntegerField
+#### Comment
+- id: AutoField
+- review_id: IntegerField / review: ForeignKey
+- user_id: IntegerField / user: ForeignKey
+- content: CharField
+- likes: IntegerField
+- reports: IntegerField
 
-- Relation Schema
+***
 
 ### Views 
+![](https://github.com/swsnu/swpp2020-team10/blob/master/img/View.svg)
 #### 1. Index Page `/`
 - Get today’s recipe recommendation
 - Navigate to myFridge page / settings page (which is only able when logged in)
