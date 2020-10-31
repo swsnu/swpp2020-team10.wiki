@@ -60,7 +60,6 @@
 ***
 
 ### Views 
-![FrontEndTable](https://github.com/swsnu/swpp2020-team10/blob/master/img/frontEndTable.svg)
 ![](https://github.com/swsnu/swpp2020-team10/blob/master/img/View.svg)
 #### Index page
 - url: ‘/’
@@ -179,8 +178,8 @@
 
 ***
 ## Frontend Design Specifications
-![](https://github.com/swsnu/swpp2020-team10/blob/master/img/componentRelations.svg)
 ### Components
+![FrontEndTable](https://github.com/swsnu/swpp2020-team10/blob/master/img/frontEndTable.svg)
 #### Food
 - editFoodButton: button
 #### FoodDetail
@@ -362,7 +361,8 @@
 - likeComment() - Increment like count of specified review (if not liked before)
 - dislikeComment() - Increment dislike count of specified review (if not disliked before)
 - reportComment() - Increment report count of specified review (if not reported before)
-
+### Relation
+![](https://github.com/swsnu/swpp2020-team10/blob/master/img/componentRelations.svg)
 
 ***
 ## Backend Design : RESTful API
