@@ -4,9 +4,13 @@
 ## Document Revision History
 - Ver 1.0 October 27, 2020 : Initial version
 - Ver 1.1 October 31, 2020 : Submission for Sprint II
+- Ver 1.2 November 14, 2020 : Submission for Sprint III
 
 ***
-
+## ChangeLog (Ver 1.2)
+- Change name `FoodInstance` to `FridgeItem`. Everything below (Functions, classes, etc) must be changed.
+- Tag of `Food` and `Recipe` will be list of strings instead of JSON.
+  
 ## System Architectures 
 ### Database Models
 ![ER DIAGRAM](https://github.com/swsnu/swpp2020-team10/blob/master/img/ERDiagram.svg)
@@ -17,7 +21,7 @@
 - email: EmailField
 - strict_constraints: (bool[])
 - loose_constraints: (double[])
-#### FoodInstance
+#### FridgeItem
 - id: AutoField
 - user_id: IntegerField / user: ForeignKey
 - food_id: IntegerField / food: ForeignKey
@@ -29,7 +33,7 @@
 - id: AutoField
 - name: CharField
 - nutrition: (JSONField)
-- tag: (JSONField)
+- tag: list of CharField
 - unit: CharField
 #### Recipe
 - id: AutoField
@@ -39,7 +43,7 @@
 - count_ratings: IntegerField
 - ingredients: (JSONField)
 - cooking_time : IntegerField
-- tag: (JSONField)
+- tag: list of CharField
 - serving: IntegerField
 #### Review
 - id: AutoField
@@ -59,8 +63,10 @@
 
 ***
 
-### Views 
+### Views
+**`UI has gone through significant changes, such as usage of semanticUI-Tab instead of separate tab pages. This sketch will later be replaced by actual screenshot of our UI pages.`** 
 ![](https://github.com/swsnu/swpp2020-team10/blob/master/img/View.svg)
+
 #### Index page
 - url: ‘/’
 - Main page
@@ -89,20 +95,20 @@
   - Subcomponent range sliders : change range slider settings
 #### My Fridge page
 - url: ‘/fridge/:user_id’
-- Manage FoodInstance’s
-  - Get FoodInstances with user’s id
-  - Add FoodInstance if Add Food button clicked
-  - Clear all FoodInstances with user’s id if Clear Fridge button clicked
+- Manage FridgeItem’s
+  - Get FridgeItems with user’s id
+  - Add FridgeItem if Add Food button clicked
+  - Clear all FridgeItems with user’s id if Clear Fridge button clicked
 - Navigate to Recipe Search page if Search Recipe button clicked
-- Navigate to Food detail page if FoodInstance button clicked (Overlay Food detail page)
+- Navigate to Food detail page if FridgeItem button clicked (Overlay Food detail page)
 - Navigate to Login page if Log Out button clicked
 - Navigate to Settings page if Settings button clicked
 #### Food detail page
-- Show details of selected FoodInstance(name, food, nutrition facts, quantity, expiry date)
-- Manage FoodInstance
-  - Get corresponding FoodInstance
-  - Edit FoodInstance if Edit button for corresponding FoodInstance is clicked
-  - Delete FoodInstance if Delete button for corresponding FoodInstance is clicked
+- Show details of selected FridgeItem(name, food, nutrition facts, quantity, expiry date)
+- Manage FridgeItem
+  - Get corresponding FridgeItem
+  - Edit FridgeItem if Edit button for corresponding FridgeItem is clicked
+  - Delete FridgeItem if Delete button for corresponding FridgeItem is clicked
 - Navigate to My Fridge page if back button clicked
 #### Recipe detail page
 - url: ‘/recipe/:recipe_id’
@@ -186,8 +192,8 @@
 - deleteFoodButton: button
 - confirmEditButton: button
 - backButton: button
-- foodNameInput: input - ‘name’ of FoodInstance
-- foodTypeInput: input - ‘food’ of FoodInstance
+- foodNameInput: input - ‘name’ of FridgeItem
+- foodTypeInput: input - ‘food’ of FridgeItem
 - expiryDateInput: input
 - NutritionInput: input
 - NutritionTypeInput: input - one for each nutrition type
@@ -233,12 +239,12 @@
 - onClickSignUpConfirmButton()
 #### MyFridge
 - signOutButton: button - calls sign out method
-- addFoodButton: button - add FoodInstance with input provided by user
-- clearFridgeButton: button - delete all FoodInstances of user
-- foodInstanceButton: button - redirect to food detail page
+- addFoodButton: button - add FridgeItem with input provided by user
+- clearFridgeButton: button - delete all FridgeItems of user
+- FridgeItemButton: button - redirect to food detail page
 - searchRecipeButton: button
-- foodNameInput: input - ‘name’ of FoodInstance
-- foodTypeInput: input - ‘food‘ of FoodInstance
+- foodNameInput: input - ‘name’ of FridgeItem
+- foodTypeInput: input - ‘food‘ of FridgeItem
 - expiryDateInput: input
 - NutritionInput: input
 - NutritionTypeInput: input - one for each nutrition type
@@ -327,12 +333,12 @@
 - changeUsername() - Changes username field
 - changeEmail() - Changes email field
 #### Food
-- getUserFoodInstance() - Fetch all FoodInstance objects with corresponding user id
-- getFoodInstance() - Fetch corresponding FoodInstance from backend DB
-- postFoodInstance() - Post a FoodInstance to backend DB
-- editFoodInstance() - Put corresponding FoodInstance to backend DB
-- deleteFoodInstance() - Delete corresponding FoodInstance from backend DB
-- clearFoodInstance() - Delete all FoodInstances with corresponding user id from backend DB
+- getUserFridgeItem() - Fetch all FridgeItem objects with corresponding user id
+- getFridgeItem() - Fetch corresponding FridgeItem from backend DB
+- postFridgeItem() - Post a FridgeItem to backend DB
+- editFridgeItem() - Put corresponding FridgeItem to backend DB
+- deleteFridgeItem() - Delete corresponding FridgeItem from backend DB
+- clearFridgeItem() - Delete all FridgeItems with corresponding user id from backend DB
 - getFood() - Fetch searched Food object
 - postFood() - Post Food object to backend DB (Not for users)
 - editFood() - Put corresponding Food object to backend DB (Not for users)
@@ -366,12 +372,13 @@
 
 ***
 ## Backend Design : RESTful API
+**Changelog(ver 1.2)** : We will not implement user delete. 
 | Model   	| API                                            	| GET                              	| POST                               	| PUT                    	| DELETE                   	|
 |---------	|------------------------------------------------	|----------------------------------	|------------------------------------	|------------------------	|--------------------------	|
 | User    	| /api/signup/                                   	| X                                	| create new user                    	| X                      	| X                        	|
 |         	| /api/signin/                                   	| X                                	| sign in                            	| X                      	| X                        	|
 |         	| /api/signout/                                  	| sign out                         	| X                                  	| X                      	| X                        	|
-|         	| /api/user/:user_id/                            	| get user info                    	| X                                  	| change user info       	| delete user account      	|
+|         	| /api/user/:user_id/                            	| get user info                    	| X                                  	| change user info       	| ~~delete user account~~ |
 |         	| /api/settings/:user_id/                        	| get current settings             	| X                                  	| edit settings          	| X                        	|
 | Recipe  	| /api/recipe/                                   	| fetch all recipes                	| X                                  	| X                      	| X                        	|
 |         	| /api/recipe/:recipe_id/                        	| get recipe by id                 	| X                                  	| change recipe rating   	| X                        	|
@@ -381,11 +388,12 @@
 | Comment 	| /api/review/:review_id/comment/                	| get comments of specified review 	| create comment on specified review 	| X                      	| X                        	|
 |         	| /api/comment/:comment_id/                      	| get comment                      	| X                                  	| edit specified comment 	| delete specified comment 	|
 |         	| /api/comment/:comment_id/reaction/             	| X                                	| X                                  	| like / dislike, report 	| X                        	|
-| Food    	| /api/fridge/:user_id/user/                     	| get FoodInstance(s)              	| create new FoodInstance            	| X                      	| X                        	|
+| Food    	| /api/fridge/:user_id/user/                     	| get FridgeItem(s)              	| create new FridgeItem            	| X                      	| X                        	|
 |         	| /api/food/ (admin required for all except GET) 	| get food info                    	| create new food                    	| edit food info         	| delete food              	|
-|         	| /api/fridge/item/:foodinstance_id/             	| get FoodInstance                 	| X                                  	| editFoodInstance info  	| delete FoodInstance(s)   	|
+|         	| /api/fridge/item/:FridgeItem_id/             	| get FridgeItem                 	| X                                  	| editFridgeItem info  	| delete FridgeItem(s)   	|
 ***
 ## Implementation Plan
+**Changelog(ver 1.2)** : Due to mid-presentation, schedule has been changed. Review detail and Editor will be completed by sprint 4, but frontend and UI is done during sprint 3
 |              Feature              	| Difficulty(1~10) 	| Estimated Time (Days) 	| Implement in 	|
 |:---------------------------------:	|:----------------:	|:---------------------:	|:------------:	|
 | Sign up                           	| 3                	| 1                     	| Sprint 3     	|
@@ -393,13 +401,13 @@
 | Food List                         	| 2                	| 1                     	| Sprint 3     	|
 | Food Component & Food Detail page 	| 5                	| 3                     	| Sprint 3     	|
 | My Fridge page                    	| 4                	| 2                     	| Sprint 3     	|
-| Index Page                        	| 2                	| 1                     	| Sprint 5     	|
+| Index Page                        	| 2                	| 1                     	| Sprint 3     	|
 | Bulletin Board                    	| 4                	| 2                     	| Sprint 4     	|
 | User Setting Page                 	| 6                	| 5                     	| Sprint 4     	|
 | Recipe Search Page                	| 7                	| 4                     	| Sprint 4     	|
 | Recipe Detail Page                	| 3                	| 1                     	| Sprint 3     	|
-| Review Detail Page                	| 3                	| 1                     	| Sprint 3     	|
-| Review Editor Page                	| 2                	| 1                     	| Sprint 3     	|
+| Review Detail Page                	| 3                	| 1                     	| Sprint 4     	|
+| Review Editor Page                	| 2                	| 1                     	| Sprint 4     	|
 | Recipe Recommendation             	| 10               	| 10+                   	| Sprint 4     	|
 ***
 ## Testing Plan
@@ -424,3 +432,4 @@ Every unit will be tested with appropriate unit tests, as follows.
 
 #### Misc
 - ESLint, PyLint will be used for coding
+- [Naming conventions](https://github.com/swsnu/swpp2020-team10/issues/6)
