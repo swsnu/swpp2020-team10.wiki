@@ -12,6 +12,10 @@
 #### ChangeLog (Ver 1.2)
 - Change name `FoodInstance` to `FridgeItem`. Everything below (Functions, classes, etc) must be changed.
 - Tag of `Food` and `Recipe` will be list of strings instead of JSON.
+#### ChangeLog (Ver 1.3)
+- Review, comment now has DateTimeField `time_posted`.
+- Search setting model is added. Due to change of recommendation / search feature design, user-constrains are deleted.
+- We will significantly change Food model during next sprint, to fit how raw data we have are formatted.
 ### Database Models
 ![ER DIAGRAM](https://github.com/swsnu/swpp2020-team10/blob/master/img/ERDiagram.svg)
 #### User
@@ -19,8 +23,13 @@
 - username: CharField
 - password: CharField
 - email: EmailField
-- strict_constraints: (bool[])
-- loose_constraints: (double[])
+#### SearchSettings
+- user_id : IntegerField / user : ForiegnKey
+- diet_labels : ArrayField
+- health_label : ArrayField
+- calories : IntegerField
+- cooking_time : IntegerField
+- rating : FloatField
 #### FridgeItem
 - id: AutoField
 - user_id: IntegerField / user: ForeignKey
@@ -53,6 +62,7 @@
 - content: TextField
 - likes: IntegerField
 - reports: IntegerField
+- time_posted : DateTimeField
 #### Comment
 - id: AutoField
 - review_id: IntegerField / review: ForeignKey
@@ -60,13 +70,14 @@
 - content: CharField
 - likes: IntegerField
 - reports: IntegerField
+- time_posted : DateTimeField
 
 ***
 ### Views
 **`UI has gone through significant changes, such as usage of semanticUI-Tab instead of separate tab pages. This sketch will later be replaced by actual screenshot of our UI pages.`** 
 ![](https://github.com/swsnu/swpp2020-team10/blob/master/img/View.svg)
 
-**Changelog (Ver 1.4)** : Notification will be displayed on index page-bulletin board. Notification will consist of recent(48h) comments to reviews one wrote and fridge items with expiry date less than 48h left.
+**Changelog (Ver 1.3)** : Notification will be displayed on index page-bulletin board. Notification will consist of recent(48h) comments to reviews one wrote and fridge items with expiry date less than 48h left.
  
 #### Index page
 - url: ‘/’
@@ -374,7 +385,8 @@
 ***
 ## Backend Design : RESTful API
 **Changelog(ver 1.2)** : We will not implement user delete.  
-**Changelog(ver 1.4)** : `user/notification` is added. This handles notification.
+**Changelog(ver 1.3)** : `user/notification` is added. This handles notification.  
+Search API `api/search/:search_input` is implemented
 | Model   	| API                                            	| GET                              	| POST                               	| PUT                    	| DELETE                   	|
 |---------	|------------------------------------------------	|----------------------------------	|------------------------------------	|------------------------	|--------------------------	|
 | User    	| /api/signup/                                   	| X                                	| create new user                    	| X                      	| X                        	|
@@ -394,6 +406,7 @@
 | Food    	| /api/fridge/:user_id/user/                     	| get FridgeItem(s)              	| create new FridgeItem            	| X                      	| X                        	|
 |         	| /api/food/ (admin required for all except GET) 	| get food info                    	| create new food                    	| edit food info         	| delete food              	|
 |         	| /api/fridge/item/:FridgeItem_id/             	| get FridgeItem                 	| X                                  	| editFridgeItem info  	| delete FridgeItem(s)   	|
+| Search        	| /api/search/:search_input/             	| get search results                	| X                                  	|   	| X   	| 
 ***
 ## Implementation Plan
 **Changelog(ver 1.2)** : Due to mid-presentation, schedule has been changed. Review detail and Editor will be completed by sprint 4, but frontend and UI is done during sprint 3
