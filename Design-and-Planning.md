@@ -409,7 +409,8 @@ Search API `api/search/:search_input` is implemented
 | Search        	| /api/search/:search_input/             	| get search results                	| X                                  	|   	| X   	| 
 ***
 ## Implementation Plan
-**Changelog(ver 1.2)** : Due to mid-presentation, schedule has been changed. Review detail and Editor will be completed by sprint 4, but frontend and UI is done during sprint 3
+**Changelog (ver 1.2)** : Due to mid-presentation, schedule has been changed. Review detail and Editor will be completed by sprint 4, but frontend and UI is done during sprint 3  
+**Changelog (ver 1.3)** : Recommendation were originally planned to be done during sprint 5 and last update was a mistake.
 |              Feature              	| Difficulty(1~10) 	| Estimated Time (Days) 	| Implement in 	|
 |:---------------------------------:	|:----------------:	|:---------------------:	|:------------:	|
 | Sign up                           	| 3                	| 1                     	| Sprint 3     	|
@@ -424,7 +425,7 @@ Search API `api/search/:search_input` is implemented
 | Recipe Detail Page                	| 3                	| 1                     	| Sprint 3     	|
 | Review Detail Page                	| 3                	| 1                     	| Sprint 4     	|
 | Review Editor Page                	| 2                	| 1                     	| Sprint 4     	|
-| Recipe Recommendation             	| 10               	| 10+                   	| Sprint 4     	|
+| Recipe Recommendation             	| 10               	| 10+                   	| Sprint 5     	|
 ***
 ## Testing Plan
 #### Unit Test
