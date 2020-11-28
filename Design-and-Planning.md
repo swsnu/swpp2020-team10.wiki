@@ -5,13 +5,13 @@
 - Ver 1.0 October 27, 2020 : Initial version
 - Ver 1.1 October 31, 2020 : Submission for Sprint II
 - Ver 1.2 November 14, 2020 : Submission for Sprint III
+- Ver 1.3 November 28, 2020 : Submission for Sprint IV
 
 ***
-## ChangeLog (Ver 1.2)
+## System Architectures 
+#### ChangeLog (Ver 1.2)
 - Change name `FoodInstance` to `FridgeItem`. Everything below (Functions, classes, etc) must be changed.
 - Tag of `Food` and `Recipe` will be list of strings instead of JSON.
-  
-## System Architectures 
 ### Database Models
 ![ER DIAGRAM](https://github.com/swsnu/swpp2020-team10/blob/master/img/ERDiagram.svg)
 #### User
@@ -62,11 +62,12 @@
 - reports: IntegerField
 
 ***
-
 ### Views
 **`UI has gone through significant changes, such as usage of semanticUI-Tab instead of separate tab pages. This sketch will later be replaced by actual screenshot of our UI pages.`** 
 ![](https://github.com/swsnu/swpp2020-team10/blob/master/img/View.svg)
 
+**Changelog (Ver 1.4)** : Notification will be displayed on index page-bulletin board. Notification will consist of recent(48h) comments to reviews one wrote and fridge items with expiry date less than 48h left.
+ 
 #### Index page
 - url: ‘/’
 - Main page
@@ -372,7 +373,8 @@
 
 ***
 ## Backend Design : RESTful API
-**Changelog(ver 1.2)** : We will not implement user delete. 
+**Changelog(ver 1.2)** : We will not implement user delete.  
+**Changelog(ver 1.4)** : `user/notification` is added. This handles notification.
 | Model   	| API                                            	| GET                              	| POST                               	| PUT                    	| DELETE                   	|
 |---------	|------------------------------------------------	|----------------------------------	|------------------------------------	|------------------------	|--------------------------	|
 | User    	| /api/signup/                                   	| X                                	| create new user                    	| X                      	| X                        	|
@@ -380,6 +382,7 @@
 |         	| /api/signout/                                  	| sign out                         	| X                                  	| X                      	| X                        	|
 |         	| /api/user/:user_id/                            	| get user info                    	| X                                  	| change user info       	| ~~delete user account~~ |
 |         	| /api/settings/:user_id/                        	| get current settings             	| X                                  	| edit settings          	| X                        	|
+|         	| /api/user/:user_id/notification/                                   	| get notification                                	| X                           	| X                      	| X                        	|
 | Recipe  	| /api/recipe/                                   	| fetch all recipes                	| X                                  	| X                      	| X                        	|
 |         	| /api/recipe/:recipe_id/                        	| get recipe by id                 	| X                                  	| change recipe rating   	| X                        	|
 | Review  	| /api/recipe/:recipe_id/review/                 	| get reviews of specified recipe  	| create review on specified recipe  	| X                      	| X                        	|
