@@ -6,6 +6,7 @@
 - Ver 1.1 October 31, 2020 : Submission for Sprint II
 - Ver 1.2 November 14, 2020 : Submission for Sprint III
 - Ver 1.3 November 28, 2020 : Submission for Sprint IV
+- Ver 1.4 December 12, 2020 : Submission for Sprint V
 
 ***
 ## System Architectures 
@@ -16,6 +17,11 @@
 - Review, comment now has DateTimeField `time_posted`.
 - Search setting model is added. Due to change of recommendation / search feature design, user-constrains are deleted.
 - We will significantly change Food model during next sprint, to fit how raw data we have are formatted.
+#### ChangeLog (Ver 1.4)
+- Ingredient and IngredientIncidence are added. This is to replace the previous Food model.
+- RatingProfile, ReviewProfile, CommentProfile are added.
+- Preference, LabelPreference, IngredientPreference are added. These are for recipe recommendation.
+- image field containing the url of the image is added to Recipe.
 ### Database Models
 ![ER DIAGRAM](https://github.com/swsnu/swpp2020-team10/blob/master/img/ERDiagram.svg)
 #### User
@@ -23,44 +29,54 @@
 - username: CharField
 - password: CharField
 - email: EmailField
-#### SearchSettings
-- user_id : IntegerField / user : ForiegnKey
+#### SearchSetting
+- user_id : IntegerField / user : OneToOneField
 - diet_labels : ArrayField
 - health_label : ArrayField
 - calories : IntegerField
 - cooking_time : IntegerField
 - rating : FloatField
+#### Ingredient
+- id: AutoField
+- name: CharField
+- image: TextField
 #### FridgeItem
 - id: AutoField
 - user_id: IntegerField / user: ForeignKey
-- food_id: IntegerField / food: ForeignKey
+- ingredient_id: IntegerField / ingredient: ForeignKey
 - name: CharField (optional)
 - quantity: IntegerField
-- expiry_date: DateField
-- nutrition_facts: (int[])
-#### Food
-- id: AutoField
-- name: CharField
-- nutrition: (JSONField)
-- tag: list of CharField
 - unit: CharField
+- expiry_date: DateTimeField
 #### Recipe
 - id: AutoField
 - title: CharField
+- ingredient_lines: ArrayField
 - content: TextField
+- image: TextField
 - rating: FloatField / DecimalField
 - count_ratings: IntegerField
-- ingredients: (JSONField)
+- diet_labels: ArrayField
+- health_labels: ArrayField
+- calories: IntegerField
 - cooking_time : IntegerField
-- tag: list of CharField
 - serving: IntegerField
+#### IngredientIncidence
+- id: AutoField
+- ingredient_id: IntegerField / ingredient: ForeignKey
+- recipe_id: IntegerField / recipe: ForeignKey
+- quantity: IntegerField
+- unit: CharField
 #### Review
 - id: AutoField
 - recipe_id: IntegerField / recipe: ForeignKey
 - user_id: IntegerField / user: ForeignKey
+- author_name: CharField
 - title: CharField
+- image_url: TextField
 - content: TextField
 - likes: IntegerField
+- dislikes: IntegerField
 - reports: IntegerField
 - time_posted : DateTimeField
 #### Comment
@@ -69,8 +85,43 @@
 - user_id: IntegerField / user: ForeignKey
 - content: CharField
 - likes: IntegerField
+- dislikes: IntegerField
 - reports: IntegerField
 - time_posted : DateTimeField
+#### RecipeProfile
+- id: AutoField
+- user_id: IntegerField / user: ForeignKey
+- recipe_id: IntegerField / recipe: ForeignKey
+- rating: FloatField
+#### ReviewProfile
+- id: AutoField
+- user_id: IntegerField / user: ForeignKey
+- review_id: IntegerField / review: ForeignKey
+- likes: IntegerField
+- dislikes: IntegerField
+- reports: IntegerField
+#### CommentProfile
+- id: AutoField
+- user_id: IntegerField / user: ForeignKey
+- comment_id: IntegerField / comment: ForeignKey
+- likes: IntegerField
+- dislikes: IntegerField
+- reports: IntegerField
+#### Preference
+- id: AutoField
+- user_id: IntegerField / user: ForeignKey
+- label_norm: FloatField
+- ingredient_norm: FloatField
+#### LabelPreference
+- id: AutoField
+- user_id: IntegerField / user: ForeignKey
+- name: CharField
+- score: FloatField
+#### IngredientPreference
+- id: AutoField
+- user_id: IntegerField / user: ForeignKey
+- name: CharField
+- score: FloatField
 
 ***
 ### Views
@@ -78,17 +129,24 @@
 ![](https://github.com/swsnu/swpp2020-team10/blob/master/img/View.svg)
 
 **Changelog (Ver 1.3)** : Notification will be displayed on index page-bulletin board. Notification will consist of recent(48h) comments to reviews one wrote and fridge items with expiry date less than 48h left.
- 
+**Changelog (Ver 1.4)** : Setting page is removed.
+TODO: brief explanation about recommendation
+
 #### Index page
 - url: ‘/’
 - Main page
 - Get today’s recipe recommendation
+- Show recent notifications
 - navigate to myFridge page / settings page (which is possible only when logged in)
 - navigate to login page
 - sign out
-- Bulletin board 
+- Bulletin board
+#### Recommendation
+- Show today's recipe recommendation based on user's preferences
+#### Notification
+- Show recent notifications
 #### Sign in page
-- url: ‘/login’
+- url: ‘/signin’
 - Get username and password from user input
 - Check validity upon clicking the sign in button, and redirect to index page
 - Link to sign up page
@@ -96,17 +154,8 @@
 - url: ‘/signup’
 - Get username, password, email from user input
 - Check duplicates, create account, and redirect to index page
-- Send validation email
-#### Settings page
-- url: ‘/settings/:user_id’
-- Change settings for recommendation
-- Change username, email
-- List of setting subcomponents
-  - Subcomponent checkbox : change boolean settings
-  - Subcomponent choice : change choice settings
-  - Subcomponent range sliders : change range slider settings
 #### My Fridge page
-- url: ‘/fridge/:user_id’
+- url: ‘/fridge’
 - Manage FridgeItem’s
   - Get FridgeItems with user’s id
   - Add FridgeItem if Add Food button clicked
@@ -115,6 +164,11 @@
 - Navigate to Food detail page if FridgeItem button clicked (Overlay Food detail page)
 - Navigate to Login page if Log Out button clicked
 - Navigate to Settings page if Settings button clicked
+#### Food create page
+- Add FridgeItem
+  - Get infos about fridge item
+  - Add FridgeItem if Add button is clicked
+- Navigate to My Fridge page if back button clicked
 #### Food detail page
 - Show details of selected FridgeItem(name, food, nutrition facts, quantity, expiry date)
 - Manage FridgeItem
@@ -130,7 +184,7 @@
 - navigate to Review Detail page of selected review if review title clicked
 - navigate to My Fridge page if MyFridge button clicked
 - navigate to Review Editor page if Write button clicked
-- Review detail page
+#### Review detail page
 - url: ‘/review/:review_id’
 - Show details of selected review (title, image, content, likes/dislikes, reports)
 - Increment likes if Like button clicked (and never clicked before)
@@ -149,14 +203,14 @@
   - Increment dislikes if Dislike button clicked (and never clicked before)
   - Increment reports if Report button clicked (and never clicked before)
 #### Review Editor page
-- url: ‘/review/:recipe_id/editor’
+- url: ‘/recipe/:review_id/create-review’ or ‘/review/:review_id/edit’
 - Get food image, review title, review content as user input
 - Fill image, title, content input with selected review if editing
 - Show editing screen (with inputs) if Write tab clicked
 - Show preview screen (with inputs) if Preview tab clicked
 - Save current work and navigate to Recipe Detail page if Submit button clicked
 #### Recipe search page
-- url: ‘/search’
+- url: ‘/search/:q’
 - Search recipes by keywords
   - Show list of relevant recipes dynamically according to search input
   - Each list item contains recipe title, image, tags, and rating
@@ -385,16 +439,19 @@
 ***
 ## Backend Design : RESTful API
 **Changelog(ver 1.2)** : We will not implement user delete.  
-**Changelog(ver 1.3)** : `user/notification` is added. This handles notification.  
-Search API `api/search/:search_input` is implemented
+**Changelog(ver 1.3)** : `/api/user/notification/` is added. This handles notification.  
+Search API `/api/search/:search_input/` is implemented
+**Changelog(ver 1.4)** : user specific APIs are divided into `/api/user/status/`, `/api/user/profile` and `/api/user/setting/`.
+Recommendation API `/api/recommendation/` and `/api/recommendation/reaction/` are implemented
 | Model   	| API                                            	| GET                              	| POST                               	| PUT                    	| DELETE                   	|
 |---------	|------------------------------------------------	|----------------------------------	|------------------------------------	|------------------------	|--------------------------	|
-| User    	| /api/signup/                                   	| X                                	| create new user                    	| X                      	| X                        	|
-|         	| /api/signin/                                   	| X                                	| sign in                            	| X                      	| X                        	|
-|         	| /api/signout/                                  	| sign out                         	| X                                  	| X                      	| X                        	|
-|         	| /api/user/:user_id/                            	| get user info                    	| X                                  	| change user info       	| ~~delete user account~~ |
-|         	| /api/settings/:user_id/                        	| get current settings             	| X                                  	| edit settings          	| X                        	|
-|         	| /api/user/:user_id/notification/                                   	| get notification                                	| X                           	| X                      	| X                        	|
+| User    	| /api/user/signup/                               | X                                	| create new user                    	| X                      	| X                        	|
+|         	| /api/user/signin/                               | X                                	| sign in                            	| X                      	| X                        	|
+|         	| /api/user/signout/                              | sign out                         	| X                                  	| X                      	| X                        	|
+|         	| /api/user/status/                            	  | get auth status                  	| X                                  	| X                      	| X                         |
+|         	| /api/user/profile/                            	| get user profile                 	| X                                  	| change password       	| X                         |
+|         	| /api/user/setting/                            	| get search setting               	| X                                  	| change search setting  	| X                         |
+|         	| /api/user/:user_id/notification/                | get notification                  | X                                 	| X                      	| X                        	|
 | Recipe  	| /api/recipe/                                   	| fetch all recipes                	| X                                  	| X                      	| X                        	|
 |         	| /api/recipe/:recipe_id/                        	| get recipe by id                 	| X                                  	| change recipe rating   	| X                        	|
 | Review  	| /api/recipe/:recipe_id/review/                 	| get reviews of specified recipe  	| create review on specified recipe  	| X                      	| X                        	|
@@ -403,10 +460,11 @@ Search API `api/search/:search_input` is implemented
 | Comment 	| /api/review/:review_id/comment/                	| get comments of specified review 	| create comment on specified review 	| X                      	| X                        	|
 |         	| /api/comment/:comment_id/                      	| get comment                      	| X                                  	| edit specified comment 	| delete specified comment 	|
 |         	| /api/comment/:comment_id/reaction/             	| X                                	| X                                  	| like / dislike, report 	| X                        	|
-| Food    	| /api/fridge/:user_id/user/                     	| get FridgeItem(s)              	| create new FridgeItem            	| X                      	| X                        	|
-|         	| /api/food/ (admin required for all except GET) 	| get food info                    	| create new food                    	| edit food info         	| delete food              	|
-|         	| /api/fridge/item/:FridgeItem_id/             	| get FridgeItem                 	| X                                  	| editFridgeItem info  	| delete FridgeItem(s)   	|
-| Search        	| /api/search/:search_input/             	| get search results                	| X                                  	|   	| X   	| 
+| Food    	| /api/fridge/:user_id/user/                     	| get FridgeItem(s)               	| create new FridgeItem            	  | X                      	| delete all FridgeItems   	|
+|         	| /api/fridge/item/:fridgeItem_id/             	  | get FridgeItem                  	| X                                  	| editFridgeItem info  	  | delete FridgeItem(s)   	  |
+| Search    | /api/search/             	                      | get search results                | X                                  	| X  	                    | X   	                    | 
+| Recommendation | /api/recommendation/             	        | get recipe recommendation         | X                                  	| X  	                    | X   	                    | 
+|           | /api/recommendation/reaction/             	    | X                                 | make preference on recommendation  	| X  	                    | X   	                    | 
 ***
 ## Implementation Plan
 **Changelog (ver 1.2)** : Due to mid-presentation, schedule has been changed. Review detail and Editor will be completed by sprint 4, but frontend and UI is done during sprint 3  
