@@ -31,6 +31,7 @@
 - email: EmailField
 #### SearchSetting
 - user_id : IntegerField / user : OneToOneField
+- fridge_able: BooleanField
 - diet_labels : ArrayField
 - health_label : ArrayField
 - calories : IntegerField
@@ -45,6 +46,7 @@
 - user_id: IntegerField / user: ForeignKey
 - ingredient_id: IntegerField / ingredient: ForeignKey
 - name: CharField (optional)
+- image: TextField
 - quantity: IntegerField
 - unit: CharField
 - expiry_date: DateTimeField
@@ -78,7 +80,7 @@
 - likes: IntegerField
 - dislikes: IntegerField
 - reports: IntegerField
-- time_posted : DateTimeField
+- time_posted: DateTimeField
 #### Comment
 - id: AutoField
 - review_id: IntegerField / review: ForeignKey
@@ -87,7 +89,7 @@
 - likes: IntegerField
 - dislikes: IntegerField
 - reports: IntegerField
-- time_posted : DateTimeField
+- time_posted: DateTimeField
 #### RecipeProfile
 - id: AutoField
 - user_id: IntegerField / user: ForeignKey
@@ -125,26 +127,12 @@
 
 ***
 ### Views
-**`UI has gone through significant changes, such as usage of semanticUI-Tab instead of separate tab pages. This sketch will later be replaced by actual screenshot of our UI pages.`** 
 ![](https://github.com/swsnu/swpp2020-team10/blob/master/img/View.svg)
 
 **Changelog (Ver 1.3)** : Notification will be displayed on index page-bulletin board. Notification will consist of recent(48h) comments to reviews one wrote and fridge items with expiry date less than 48h left.
 **Changelog (Ver 1.4)** : Setting page is removed.
 TODO: brief explanation about recommendation
 
-#### Index page
-- url: ‘/’
-- Main page
-- Get today’s recipe recommendation
-- Show recent notifications
-- navigate to myFridge page / settings page (which is possible only when logged in)
-- navigate to login page
-- sign out
-- Bulletin board
-#### Recommendation
-- Show today's recipe recommendation based on user's preferences
-#### Notification
-- Show recent notifications
 #### Sign in page
 - url: ‘/signin’
 - Get username and password from user input
@@ -152,97 +140,123 @@ TODO: brief explanation about recommendation
 - Link to sign up page
 #### Sign up page
 - url: ‘/signup’
-- Get username, password, email from user input
+- Get username, password, password confirm from user input
 - Check duplicates, create account, and redirect to index page
+#### Front page
+- url: ‘/’
+- Main page
+- Show today’s recipe recommendation
+- Show recent notifications
+- Show fridge items in my fridge
+- Navigate to My Fridge page if 'Go To My Fridge' button clicked
+- Get recipe search query from user input, navigate to Search page on enter
+#### Navigation Bar
+- For login user
+  - Navigate to Settings page if Settings button clicked (Overlay Settings page)
+  - Navigate to My Fridge page if My Fridge button clicked
+  - Logout and navigate to Front page if Sign Out button clicked
+- For guest user
+  - Navigate to Sign up page if Sign up button clicked
+  - Navigate to Sign in page if Sign in button clicked
+#### Recommendation
+- Show today's recipe recommendation based on user's preferences
+- For login user
+  - Rate recipe if rate input clicked
+  - Like recipe if like button clicked
+  - Dislike recipe and change recommendation if dislike button clicked
+- Navigate to Recipe Detail page if recipe name clicked
+#### Notification
+- Show recent notifications such as upcoming expiry date or comments on review (within 48 hours)
+- Activated only for login user
+#### Settings page
+- Store user search & recommendation preferences
+- Get maximum cooking time, minimum rating, maximum calories from user input if activated
+- Get diet labels & health labels from user input
+- Navigate to Front page if 'Save and close' button cicked
 #### My Fridge page
 - url: ‘/fridge’
-- Manage FridgeItem’s
+- Manage FridgeItems
   - Get FridgeItems with user’s id
-  - Add FridgeItem if Add Food button clicked
+  - Add FridgeItem if Add Food button clicked (from Food create page)
   - Clear all FridgeItems with user’s id if Clear Fridge button clicked
-- Navigate to Recipe Search page if Search Recipe button clicked
+- Navigate to Front page if Go Back link clicked
+- Navigate to Food create page if Add button clicked (Overlay Food create page)
 - Navigate to Food detail page if FridgeItem button clicked (Overlay Food detail page)
-- Navigate to Login page if Log Out button clicked
-- Navigate to Settings page if Settings button clicked
 #### Food create page
 - Add FridgeItem
-  - Get infos about fridge item
-  - Add FridgeItem if Add button is clicked
-- Navigate to My Fridge page if back button clicked
+  - Get infos about fridge item (name, type, quantity, unit, expiry date)
+  - Add FridgeItem and navigate to My Fridge page if Submit button is clicked
+- Navigate to My Fridge page if Back button clicked
 #### Food detail page
-- Show details of selected FridgeItem(name, food, nutrition facts, quantity, expiry date)
+- Show details of selected FridgeItem(name, type, quantity, unit, expiry date)
 - Manage FridgeItem
   - Get corresponding FridgeItem
-  - Edit FridgeItem if Edit button for corresponding FridgeItem is clicked
-  - Delete FridgeItem if Delete button for corresponding FridgeItem is clicked
-- Navigate to My Fridge page if back button clicked
+  - Edit FridgeItem if Submit button clicked
+  - Delete FridgeItem if Delete button clicked
+- Navigate to My Fridge page if Back button clicked
 #### Recipe detail page
 - url: ‘/recipe/:recipe_id’
-- Show details of selected recipe (title, image, ingredients, serving, time, howto, rating)
-- Show review headerlines (title, author, likes/dislikes) for the recipe
+- Show details of selected recipe (title, image, ingredients, directions, serving, time, calories, rating)
+- Show ingredients on Ingredients tab clicked
+- Show directins on Directions tab clicked
+- Show review headerlines (title, author, likes/dislikes) for the recipe on Reviews tab clicked
 - Get rating as user input
 - navigate to Review Detail page of selected review if review title clicked
-- navigate to My Fridge page if MyFridge button clicked
-- navigate to Review Editor page if Write button clicked
+- navigate to Review Editor page if 'Write a review' button clicked
 #### Review detail page
 - url: ‘/review/:review_id’
-- Show details of selected review (title, image, content, likes/dislikes, reports)
+- Show details of selected review (title, image, content, posted date, likes/dislikes, reports)
 - Increment likes if Like button clicked (and never clicked before)
 - Increment dislikes if Dislike button clicked (and never clicked before)
 - Increment reports if Report button clicked (and never clicked before)
 - navigate to Review Editor page with current content if Edit button clicked (only visible to the author)
 - delete current review and navigate to Recipe Detail page if Delete button clicked (only visible to the author)
-- navigate to Recipe Detail page if Back button clicked
+- navigate to Recipe Detail page if 'Back to recipe' link clicked
 - Manage comment
   - Get comment content as user input
-  - Add comment if Write button clicked
+  - Add comment if Submit button clicked
   - Move cursor to input textarea with selected comment content if Edit button clicked (only visible to the author)
-    - Update comment if Write button clicked
+    - Update comment if Submit button clicked
+    - Back to normal state if Cancel button clicked
   - Delete comment if Delete button clicked (only visible to the author)
   - Increment likes if Like button clicked (and never clicked before)
   - Increment dislikes if Dislike button clicked (and never clicked before)
   - Increment reports if Report button clicked (and never clicked before)
 #### Review Editor page
 - url: ‘/recipe/:review_id/create-review’ or ‘/review/:review_id/edit’
-- Get food image, review title, review content as user input
-- Fill image, title, content input with selected review if editing
+- Get food image url, review title, review content as user input
+- Fill image url, title, content input with selected review if editing
 - Show editing screen (with inputs) if Write tab clicked
 - Show preview screen (with inputs) if Preview tab clicked
 - Save current work and navigate to Recipe Detail page if Submit button clicked
+- Navigate to previous page if Cancel button clicked
 #### Recipe search page
 - url: ‘/search/:q’
 - Search recipes by keywords
   - Show list of relevant recipes dynamically according to search input
-  - Each list item contains recipe title, image, tags, and rating
-  - Each list item also contains list of unavailable ingredients when ‘check availability from My Fridge’ is set in the filter results tab
-  - Link to recipe detail page (for each list item)
+  - Each list item contains recipe title, image, brief directions, tags, and rating
+  - Link to Recipe Detail page (for each list item)
 - ‘Sort by’ options
   - Relevance (default)
   - Rating
   - Cooking time
-  - …
+  - Calorie
 - Filter preferences tab
   - Expands upon clicking the filter preferences button
-  - ‘Check availability from My Fridge’ checkbox
+  - 'Check availability from My Fridge' checkbox
     - Recipes where most ingredients are available from My Fridge appear first in the list
-    - Unavailable ingredients are shown along with each list items
-  - Range sliders followed by number inputs (optional) representing filter criteria
+  - Number inputs representing filter criteria
     - Maximum cooking time
+    - Minimum rating
     - Maximum calorie intake
-    - Minimum and maximum servings
-    - …
-    - Each slider has enable/disable checkbox
-  - Input lists (2) of tags
+  - Input lists (Diet labels and Health labels) of tags
     - Tags are separated by spaces
-    - Inclusion list indicates that the results containing the tags should take higher priority
-    - Exclusion list indicates that the results containing the tags should be excluded
   - ‘Save preferences’ button
     - Enabled only if the user is signed in
     - Saves the filtering options to user settings
-- Link to My Fridge page
-- Link to settings page
+  - Apply button
+    - Apply current setting for search result
   - Redirect to sign in page if the user is unauthorized
-
 
 ### Axios Design
 ![](https://github.com/swsnu/swpp2020-team10/blob/master/img/controller.svg)
@@ -252,143 +266,133 @@ TODO: brief explanation about recommendation
 ## Frontend Design Specifications
 ### Components
 ![FrontEndTable](https://github.com/swsnu/swpp2020-team10/blob/master/img/frontEndTable.svg)
-#### Food
-- editFoodButton: button
+#### FoodCreate
+- nameInput: &lt;input&gt;
+- typeInput: &lt;select&gt; - ingredient type
+- quantity: &lt;input type="number"&gt;
+- unitInput: &lt;input&gt;
+- expiryDateInput: &lt;input type="date"&gt;
+- addButton: &lt;button&gt;
+- backButton: &lt;button&gt;
+- onBlurName() - updates typeInput on blur
+- onClickAddButton()
+
 #### FoodDetail
-- deleteFoodButton: button
-- confirmEditButton: button
-- backButton: button
-- foodNameInput: input - ‘name’ of FridgeItem
-- foodTypeInput: input - ‘food’ of FridgeItem
-- expiryDateInput: input
-- NutritionInput: input
-- NutritionTypeInput: input - one for each nutrition type
-#### Settings
-- list of ConstraintSettings
-- logoutButton: button
-- changeUsername: input
-- changeUsernameButton: button
-- changeEmail: input
-- changeEmailButton: button
-#### ConstraintSettings
-- constraintInput: Input (radio) - indicates how strong the constraint should be enforced
-- activateConstraintButton: button - activates strict constraints
-#### Index
-- todayRecommendationButton: button - recommends today’s recipe
-- myFridgeButton: button - redirect to my Fridge page
-- searchRecipeInput: input - string input of keyword to search
-- searchRecipeButton: button - redirect to recipe search page 
-- settingsButton: button - redirect to setting page
-- signInButton: button - redirect to sign in page
-- signUpButton: button - redirect to sign up page
-- signOutButton: button - calls sign out method
-- onClickMyFridgeButton()
-- onClickSearchRecipeButton()
-- onClickSettingsButton()
-- onClickSignUpButton()
-- onClickSignInButton()
-- onClickSignOutButton()
-#### SignInPage
-- usernameInput: input
-- passwordInput: input
-- signInConfirmButton: button
-- onChangeUsernameInput()
-- onChangePasswordInput()
-- onClickSignInConfirmButton()
-#### SignUpPage
-- usernameInput: input
-- passwordInput: input
-- emailInput: input
-- signUpConfirmButton: button
-- onChangeUsernameInput()
-- onChangePasswordInput()
-- onClickSignUpConfirmButton()
+- nameInput: &lt;input&gt;
+- quantity: &lt;input type="number"&gt;
+- unitInput: &lt;input&gt;
+- expiryDateInput: &lt;input type="date"&gt;
+- editButton: &lt;button&gt;
+- deleteButton: &lt;button&gt;
+- backButton: &lt;button&gt;
+- onClickConfirmEditButton()
+- onClickDeleteFoodButton()
+
 #### MyFridge
-- signOutButton: button - calls sign out method
-- addFoodButton: button - add FridgeItem with input provided by user
-- clearFridgeButton: button - delete all FridgeItems of user
-- FridgeItemButton: button - redirect to food detail page
-- searchRecipeButton: button
-- foodNameInput: input - ‘name’ of FridgeItem
-- foodTypeInput: input - ‘food‘ of FridgeItem
-- expiryDateInput: input
-- NutritionInput: input
-- NutritionTypeInput: input - one for each nutrition type
-- onClickSearchRecipeButton()
+- addFoodButton: &lt;button&gt;
+- clearFridgeButton: &lt;button&gt;
+- onClickClearFridgeButton()
+- onClickFridgeItemButton()
+- &lt;FoodCreate&gt;
+- &lt;FoodDetail&gt;
+
+#### SignInPage
+- usernameInput: &lt;input&gt;
+- passwordInput: &lt;input type="password"&gt;
+- signinConfirmButton: &lt;button&gt;
+- signupButton: &lt;button&gt;
+- onClickSigninConfirmButton()
+
+#### SignUpPage
+- usernameInput: &lt;input&gt;
+- passwordInput: &lt;input type="password"&gt;
+- confirmPasswordInput: &lt;input type="password"&gt;
+- signupConfirmButton: &lt;button&gt;
+- signinButton: &lt;button&gt;
+- onClickSignupConfirmButton()
+
+#### FrontPage
+- searchInput: &lt;input type="search"&gt;
+- &lt;Recommendation&gt;
+- &lt;Notification&gt;
+
+#### Recommendation
+- thumbsUpButton: &lt;button&gt;
+- thumbsDownButton: &lt;button&gt;
+- sendReaction()
+- onClickLike()
+- onClickDislike()
+
+#### Notification
+- commentNotification() - notify new comments on review
+- itemNotification() - notify item expiry
+
+#### RecipeSearchPage
+- enableFridge: &lt;input type="checkbox"&gt; - check ingredient availability from MyFridge
+- enableMaxCookingTime: &lt;input type="checkbox"&gt;
+- maxCookingTimeInput: &lt;input type="number"&gt;
+- enableMinRating: &lt;input type="checkbox"&gt;
+- minRatingInput: &lt;input type="number"&gt;
+- enableMaxCalorie: &lt;input type="checkbox"&gt;
+- maxCalorieInput: &lt;input type="number"&gt;
+- dietLabelsInput: &lt;input&gt;
+- healthLabelsInput: &lt;input&gt;
+- applyFilterButton: &lt;button&gt;
+- saveFilterButton: &lt;button&gt;
+- searchInput: &lt;input type="search"&gt;
+- sortOption: &lt;select&gt;
+- showFilterTabButton: &lt;button&gt;
+- fetchSetting()
+- saveSetting()
+- fetchResults()
+
 #### RecipeDetail
-- recipeImage: image
-- ratingInput: select (options: 1 to 5)
-- myfridgeButton: button - redirect to MyFridge page
-- writeButton: button - redirect to Review Editor page
-- reviewTitle: a - link (content: the review title) to the corresponding review detail page
-- onChangeRatingInput()
-- onClickMyFridgeButton()
-- onClickReviewTitle()
-- onClickWriteButton()
+- ratingInput: &lt;input role="radio"&gt;
+- reviewLink: &lt;a&gt;
+- writeButton: &lt;button&gt;
+- onRate()
+
+#### ReviewCreator / ReviewEditor
+- submitButton: &lt;button&gt;
+- cancelButton: &lt;button&gt;
+- onClickSubmitButton()
+- onClickCancelButton()
+
 #### ReviewDetail
-- editReviewButton: button
-- deleteReviewButton: button
-- backButton: button
-- likeReviewButton: button
-- dislikeReviewButton: button
-- reportReviewButton: button
-- newCommentInput: input
-- editCommentInput: input - comment content text changed to this input with value on edit button clicked
-- writeCommentButton: button
-- editCommentButton: button
-- editCommentConfirmButton: button
-- editCommentCancelButton: button
-- deleteCommentButton: button
-- likeCommentButton: button
-- dislikeCommentButton: button
-- reportCommentButton: button
-- onClickEditReviewButton()
+- editReviewButton: &lt;a&gt;
+- deleteReviewButton: &lt;a&gt;
+- likeReviewButton: &lt;i&gt;
+- dislikeReviewButton: &lt;i&gt;
+- reportReviewButton: &lt;i&gt;
+- newCommentInput: &lt;textarea&gt;
+- writeCommentButton: &lt;button&gt;
+- editCommentInput: &lt;textarea&gt;
+- editCommentConfirmButton: &lt;button&gt;
+- editCommentCancelButton: &lt;button&gt;
+- editCommentButton: &lt;a&gt;
+- deleteCommentButton: &lt;a&gt;
+- likeCommentButton: &lt;i&gt;
+- dislikeCommentButton: &lt;i&gt;
+- reportCommentButton: &lt;i&gt;
+- CommentCard()
 - onClickDeleteReviewButton()
-- onClickBackButton()
 - onClickLikeReviewButton()
 - onClickDislikeReviewButton()
 - onClickReportReviewButton()
 - onClickWriteCommentButton()
-- onClickEditCommentButton()
 - onClickEditCommentConfirmButton()
-- onClickEditCommentCancelButton()
 - onClickDeleteCommentButton()
 - onClickLikeCommentButton()
 - onClickDislikeCommentButton()
 - onClickReportCommentButton()
-- onChangeNewCommentInput()
-- onChangeEditCommentInput()
-#### ReviewEditor
-- titleInput: input
-- contentInput: input
-- imageInput: input - type: file
-- writeTabButton: button - show input forms above
-- previewTabButton: button - show preview of current review
-- submitButton: button
-- cancelButton: button
-- onClickWriteTabButton()
-- onClickPreviewTabButton()
-- onClickSubmitButton()
-- onClickCancelButton()
-- onChangeTitleInput()
-- onChangeContentInput()
-- onChangeImageInput()
-#### RecipeSearch
-- searchInput: input
-- recipeTitle: a - link (content: the recipe title) to the corresponding recipe detail page
-- sortOptions: select - sorting criterion
-- showFilterTabButton: button - toggles filter preferences tab
-- onChangeSearchInput() - updates search input string on change
-- onClickShowFilterTabButton()
-#### SearchFilterTab
-- enableFridge: input (checkbox) - toggles ‘check availability from My Fridge’ feature
-- includeTagsInput: input - list of desired tags
-- excludeTagsInput: input - list of unwanted tags
-- savePreferencesButton: button
-- onEnableFridge()
-- onChangeIncludeTagsInput()
-- onChangeExcludeTagsInput()
-- onClickSavePreferencesButton()
+- &lt;WriteTab&gt;
+- &lt;PreviewTab&gt;
+
+#### WriteTab
+- titleInput: &lt;input&gt;
+- imageInput: &lt;input&gt;
+- contentInput: &lt;textarea&gt;
+
 ### Action creators
 #### User
 - onLogin() - Call backend login API
@@ -434,7 +438,7 @@ TODO: brief explanation about recommendation
 - dislikeComment() - Increment dislike count of specified review (if not disliked before)
 - reportComment() - Increment report count of specified review (if not reported before)
 ### Relation
-![](https://github.com/swsnu/swpp2020-team10/blob/master/img/componentRelations.svg)
+![](https://github.com/swsnu/swpp2020-team10/blob/master/img/component-relations.svg)
 
 ***
 ## Backend Design : RESTful API
@@ -462,6 +466,7 @@ Recommendation API `/api/recommendation/` and `/api/recommendation/reaction/` ar
 |         	| /api/comment/:comment_id/reaction/             	| X                                	| X                                  	| like / dislike, report 	| X                        	|
 | Food    	| /api/fridge/:user_id/user/                     	| get FridgeItem(s)               	| create new FridgeItem            	  | X                      	| delete all FridgeItems   	|
 |         	| /api/fridge/item/:fridgeItem_id/             	  | get FridgeItem                  	| X                                  	| editFridgeItem info  	  | delete FridgeItem(s)   	  |
+| Ingredient| /api/ingredient/             	                  | get ingredients                   | X                                  	| X  	                    | X   	                    | 
 | Search    | /api/search/             	                      | get search results                | X                                  	| X  	                    | X   	                    | 
 | Recommendation | /api/recommendation/             	        | get recipe recommendation         | X                                  	| X  	                    | X   	                    | 
 |           | /api/recommendation/reaction/             	    | X                                 | make preference on recommendation  	| X  	                    | X   	                    | 
